@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "AC: サンプルテスト",
+      "type": "shell",
+      "command": "${workspaceFolder}/ac.bat",
+      "args": ["test", "${fileDirname}"],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "clear": true, "focus": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "AC: 提出準備",
+      "type": "shell",
+      "command": "${workspaceFolder}/ac.bat",
+      "args": ["submit", "${fileDirname}"],
+      "presentation": { "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "AC: 問題を受信",
+      "type": "shell",
+      "command": "${workspaceFolder}/ac.bat",
+      "args": ["get"],
+      "presentation": { "clear": true },
+      "problemMatcher": []
+    }
+  ]
+}

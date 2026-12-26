@@ -1,0 +1,7 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+  "python.analysis.extraPaths": ["${workspaceFolder}"],
+  "chat.disableAIFeatures": true,
+  "github.copilot.enable": { "*": false },
+  "files.eol": "\n"
+}

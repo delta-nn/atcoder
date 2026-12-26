@@ -62,7 +62,11 @@ from atcoder.maxflow import MFGraph
 from sortedcontainers import SortedList      # C++ の multiset の代わり
 ```
 
-自作の関数は `lib/名前.py` に置けば同じように使えます。テストは `.venv\Scripts\python -m unittest discover tests` で動きます。
+### 自分で書いたコードは `my` へ
+
+自分で書いた関数は `my/名前.py` に置き、`from my.名前 import 関数名` で使います。埋め込みの仕組みは `lib` と同じです。`my` はGitの対象外なので公開されず、提出コードにURLも入りません。生成AIに書かせたコードを使うときは、`my` ではなく `lib` に置いて公開してください。
+
+テストは `.venv\Scripts\python -m unittest discover tests` で動きます。
 
 ## コンテストで使うときの注意
 

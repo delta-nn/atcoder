@@ -120,7 +120,7 @@ def cmd_get(a):
 
 
 def bundle(path):
-    """`from lib.xxx import ...` を lib/xxx.py の中身に置き換えたソースを返す。"""
+    """`from lib.xxx import ...` と `from my.xxx import ...` を、そのファイルの中身に置き換えたソースを返す。"""
     done = set()
 
     def expand(p):
@@ -128,17 +128,17 @@ def bundle(path):
         lines = src.splitlines()
         for node in reversed(ast.parse(src).body):
             if isinstance(node, ast.Import) and any(
-                x.name.split(".")[0] == "lib" for x in node.names
+                x.name.split(".")[0] in ("lib", "my") for x in node.names
             ):
                 sys.exit(f"{p.name}:{node.lineno} 「from lib.xxx import 名前」の形で書いてください。")
-            if not isinstance(node, ast.ImportFrom) or not (node.module or "").startswith("lib."):
+            if not isinstance(node, ast.ImportFrom) or not (node.module or "").startswith(("lib.", "my.")):
                 continue
             if any(x.asname or x.name == "*" for x in node.names):
-                sys.exit(f"{p.name}:{node.lineno} lib の import では as と * を使えません。")
-            name = node.module[4:]
-            target = ROOT / "lib" / f"{name}.py"
+                sys.exit(f"{p.name}:{node.lineno} lib と my の import では as と * を使えません。")
+            name = node.module.replace(".", "/")
+            target = ROOT / f"{name}.py"
             if not target.exists():
-                sys.exit(f"{p.name}:{node.lineno} lib/{name}.py がありません。")
+                sys.exit(f"{p.name}:{node.lineno} {name}.py がありません。")
             lines[node.lineno - 1 : node.end_lineno] = [("\0", name, target)]
         out = []
         for line in lines:
@@ -148,13 +148,14 @@ def bundle(path):
             _, name, target = line
             if name not in done:
                 done.add(name)
-                out += [f"# --- lib/{name}.py ---", *expand(target), f"# --- end {name} ---"]
+                out += [f"# --- {name}.py ---", *expand(target), f"# --- end {name} ---"]
         return out
 
     body = expand(path)
-    if done and CONFIG["library_url"]:
+    uses_lib = any(name.startswith("lib/") for name in done)
+    if uses_lib and CONFIG["library_url"]:
         body.insert(0, f"# library: {CONFIG['library_url']}")
-    return "\n".join(body) + "\n", done
+    return "\n".join(body) + "\n", uses_lib
 
 
 # ---------- 実行と判定 ----------
@@ -313,9 +314,9 @@ def cmd_submit(a):
     d = resolve(a.problem)
     if not judge(d, a.eps) and not a.force:
         sys.exit("サンプルが通っていないので止めました。それでも進めるなら --force を付けてください。")
-    _, used = bundle(d / "main.py")
+    _, uses_lib = bundle(d / "main.py")
     out = d / ".build" / "main.py"
-    if used and not is_public(CONFIG["library_url"]):
+    if uses_lib and not is_public(CONFIG["library_url"]):
         print("注意: lib を使っていますが、library_url の公開を確認できませんでした。")
         print("      開催中のABC/ARC/AGCには提出しないでください（理由は README.md）。")
     print("コードをコピーしました。" if copy(out) else f"コピーできませんでした。{out} を使ってください。")

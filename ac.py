@@ -328,9 +328,19 @@ def cmd_submit(a):
             webbrowser.open(url)
 
 
+def console_encoding():
+    """画面の文字コード。PyPyは日本語Windowsのコンソール（cp932）に自動で合わせてくれない。"""
+    if sys.platform != "win32":
+        return "utf-8"
+    import ctypes
+
+    cp = ctypes.windll.kernel32.GetConsoleOutputCP()
+    return f"cp{cp}" if cp else "utf-8"
+
+
 def main():
     for s in (sys.stdout, sys.stderr):
-        s.reconfigure(encoding="utf-8", errors="replace")
+        s.reconfigure(encoding=console_encoding(), errors="replace")
     p = argparse.ArgumentParser(prog="ac")
     sub = p.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("get", help="ブラウザ拡張から問題とサンプルを受け取る")
